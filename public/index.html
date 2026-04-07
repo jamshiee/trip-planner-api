@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trip Planner — API Test Interface</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap');
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0e1117;
+        --surface: #161b22;
+        --surface-hover: #1c2129;
+        --border: #30363d;
+        --border-accent: #478be6;
+        --text: #e6edf3;
+        --text-muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-dim: #1f3a5f;
+        --green: #3fb950;
+        --green-dim: #1a3a2a;
+        --red: #f85149;
+        --red-dim: #3d1a1a;
+        --orange: #d29922;
+        --orange-dim: #3d2e0a;
+        --radius: 8px;
+      }
+
+      body {
+        font-family:
+          'DM Sans',
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+
+      header {
+        border-bottom: 1px solid var(--border);
+        padding: 20px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      header h1 {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.3px;
+      }
+
+      header h1 span {
+        color: var(--accent);
+      }
+
+      #status-badge {
+        font-family: 'DM Mono', monospace;
+        font-size: 12px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: var(--red-dim);
+        color: var(--red);
+        border: 1px solid var(--red);
+        transition: all 0.3s;
+      }
+
+      #status-badge.online {
+        background: var(--green-dim);
+        color: var(--green);
+        border-color: var(--green);
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 24px;
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .card-header .method {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+      }
+
+      .method-post {
+        background: var(--orange-dim);
+        color: var(--orange);
+      }
+      .method-get {
+        background: var(--green-dim);
+        color: var(--green);
+      }
+
+      .card-header .endpoint {
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .card-body {
+        padding: 20px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      input {
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        padding: 10px 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      input:focus {
+        border-color: var(--accent);
+      }
+      input::placeholder {
+        color: #484f58;
+      }
+
+      button {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #0e1117;
+      }
+
+      .btn-primary:hover {
+        background: #79bbff;
+      }
+      .btn-primary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        background: var(--surface-hover);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: #282e36;
+      }
+
+      .response-area {
+        margin-top: 16px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        display: none;
+      }
+
+      .response-area.visible {
+        display: block;
+      }
+
+      .response-header {
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+
+      .response-header .status-code {
+        font-family: 'DM Mono', monospace;
+        font-weight: 500;
+        padding: 2px 8px;
+        border-radius: 4px;
+      }
+
+      .status-2xx {
+        background: var(--green-dim);
+        color: var(--green);
+      }
+      .status-4xx {
+        background: var(--orange-dim);
+        color: var(--orange);
+      }
+      .status-5xx {
+        background: var(--red-dim);
+        color: var(--red);
+      }
+
+      .response-body {
+        padding: 14px;
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 400px;
+        overflow-y: auto;
+        color: var(--text-muted);
+      }
+
+      .response-time {
+        font-family: 'DM Mono', monospace;
+        color: var(--text-muted);
+      }
+
+      /* Score display */
+      .score-display {
+        display: none;
+        margin-top: 16px;
+        padding: 20px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        text-align: center;
+      }
+
+      .score-display.visible {
+        display: block;
+      }
+
+      .score-value {
+        font-size: 48px;
+        font-weight: 700;
+        letter-spacing: -2px;
+      }
+
+      .score-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      .score-good {
+        color: var(--green);
+      }
+      .score-mid {
+        color: var(--orange);
+      }
+      .score-bad {
+        color: var(--red);
+      }
+
+      /* Forecast table */
+      .forecast-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 16px;
+        display: none;
+      }
+
+      .forecast-table.visible {
+        display: table;
+      }
+
+      .forecast-table th {
+        text-align: left;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .forecast-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        font-family: 'DM Mono', monospace;
+      }
+
+      .forecast-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .tag-fav {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--green-dim);
+        color: var(--green);
+      }
+
+      .tag-unfav {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--red-dim);
+        color: var(--red);
+      }
+
+      .trip-id-display {
+        font-family: 'DM Mono', monospace;
+        font-size: 13px;
+        color: var(--accent);
+        padding: 8px 12px;
+        background: var(--accent-dim);
+        border-radius: 6px;
+        display: none;
+        margin-bottom: 16px;
+        word-break: break-all;
+      }
+
+      .trip-id-display.visible {
+        display: block;
+      }
+
+      .section-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 500;
+      }
+
+      .lookup-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .lookup-row input {
+        flex: 1;
+      }
+
+      footer {
+        text-align: center;
+        padding: 32px;
+        color: #484f58;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><span>▲</span> Trip Planner <span>API</span></h1>
+      <div id="status-badge">● offline</div>
+    </header>
+
+    <div class="container">
+      <!-- CREATE TRIP -->
+      <div class="card">
+        <div class="card-header">
+          <span class="method method-post">POST</span>
+          <span class="endpoint">/trip</span>
+          Create a Trip
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>City</label>
+              <input type="text" id="city" placeholder="e.g. Dubai" />
+            </div>
+            <div class="form-group">
+              <label>Start Date</label>
+              <input type="date" id="startDate" />
+            </div>
+            <div class="form-group">
+              <label>Days (1–10)</label>
+              <input type="number" id="days" min="1" max="10" value="5" />
+            </div>
+          </div>
+          <button class="btn-primary" onclick="createTrip()">
+            Create Trip →
+          </button>
+          <div class="response-area" id="create-response">
+            <div class="response-header">
+              <span>Response</span>
+              <span class="status-code" id="create-status"></span>
+              <span class="response-time" id="create-time"></span>
+            </div>
+            <div class="response-body" id="create-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRIP SUMMARY -->
+      <div class="card">
+        <div class="card-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint">/trip/:id</span>
+          Trip Summary
+        </div>
+        <div class="card-body">
+          <div class="lookup-row">
+            <input
+              type="text"
+              id="summary-trip-id"
+              placeholder="Trip ID (auto-filled on create)"
+            />
+            <button class="btn-secondary" onclick="getTripSummary()">
+              Fetch
+            </button>
+          </div>
+          <div class="score-display" id="score-display">
+            <div class="score-value" id="score-value">—</div>
+            <div class="score-label">Packability Score</div>
+          </div>
+          <div class="response-area" id="summary-response">
+            <div class="response-header">
+              <span>Response</span>
+              <span class="status-code" id="summary-status"></span>
+              <span class="response-time" id="summary-time"></span>
+            </div>
+            <div class="response-body" id="summary-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORECAST -->
+      <div class="card">
+        <div class="card-header">
+          <span class="method method-get">GET</span>
+          <span class="endpoint">/trip/:id/forecast</span>
+          Daily Forecast
+        </div>
+        <div class="card-body">
+          <div class="lookup-row">
+            <input
+              type="text"
+              id="forecast-trip-id"
+              placeholder="Trip ID (auto-filled on create)"
+            />
+            <button class="btn-secondary" onclick="getForecast()">Fetch</button>
+          </div>
+          <table class="forecast-table" id="forecast-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Max Temp</th>
+                <th>Precipitation</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="forecast-tbody"></tbody>
+          </table>
+          <div class="response-area" id="forecast-response">
+            <div class="response-header">
+              <span>Response</span>
+              <span class="status-code" id="forecast-status"></span>
+              <span class="response-time" id="forecast-time"></span>
+            </div>
+            <div class="response-body" id="forecast-body"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Trip Planner API Test Interface — Backend Developer Interview Assessment
+    </footer>
+
+    <script>
+      const BASE = 'http://localhost:3001';
+
+      // Set default start date to tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      document.getElementById('startDate').value = tomorrow
+        .toISOString()
+        .split('T')[0];
+
+      // Check service status on load
+      async function checkStatus() {
+        const badge = document.getElementById('status-badge');
+        try {
+          const res = await fetch(`${BASE}/status`);
+          const data = await res.json();
+          if (data.status === 'running') {
+            badge.textContent = '● online';
+            badge.classList.add('online');
+          }
+        } catch {
+          badge.textContent = '● offline';
+          badge.classList.remove('online');
+        }
+      }
+      checkStatus();
+      setInterval(checkStatus, 10000);
+
+      // Helper: show response
+      function showResponse(prefix, status, body, elapsed) {
+        const area = document.getElementById(`${prefix}-response`);
+        const statusEl = document.getElementById(`${prefix}-status`);
+        const bodyEl = document.getElementById(`${prefix}-body`);
+        const timeEl = document.getElementById(`${prefix}-time`);
+
+        area.classList.add('visible');
+        statusEl.textContent = status;
+        statusEl.className =
+          'status-code ' +
+          (status < 300
+            ? 'status-2xx'
+            : status < 500
+              ? 'status-4xx'
+              : 'status-5xx');
+        bodyEl.textContent =
+          typeof body === 'string' ? body : JSON.stringify(body, null, 2);
+        timeEl.textContent = `${elapsed}ms`;
+      }
+
+      // Helper: fill trip ID in all fields
+      function fillTripId(id) {
+        document.getElementById('summary-trip-id').value = id;
+        document.getElementById('forecast-trip-id').value = id;
+      }
+
+      // POST /trip
+      async function createTrip() {
+        const city = document.getElementById('city').value.trim();
+        const startDate = document.getElementById('startDate').value;
+        const days = parseInt(document.getElementById('days').value);
+
+        if (!city) return alert('Please enter a city name');
+        if (!startDate) return alert('Please select a start date');
+        if (!days || days < 1 || days > 10)
+          return alert('Days must be between 1 and 10');
+
+        const start = performance.now();
+        try {
+          const res = await fetch(`${BASE}/trip`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ city, startDate, days }),
+          });
+          const data = await res.json();
+          const elapsed = Math.round(performance.now() - start);
+          showResponse('create', res.status, data, elapsed);
+
+          if (res.ok && data.id) {
+            fillTripId(data.id);
+          }
+        } catch (err) {
+          const elapsed = Math.round(performance.now() - start);
+          showResponse('create', 'ERR', err.message, elapsed);
+        }
+      }
+
+      // GET /trip/:id
+      async function getTripSummary() {
+        const id = document.getElementById('summary-trip-id').value.trim();
+        if (!id) return alert('Enter a Trip ID');
+
+        const start = performance.now();
+        try {
+          const res = await fetch(`${BASE}/trip/${id}`);
+          const data = await res.json();
+          const elapsed = Math.round(performance.now() - start);
+          showResponse('summary', res.status, data, elapsed);
+
+          // Show score
+          const scoreDisplay = document.getElementById('score-display');
+          const scoreValue = document.getElementById('score-value');
+          if (res.ok && data.packabilityScore !== undefined) {
+            const score = data.packabilityScore;
+            scoreValue.textContent = score + '%';
+            scoreValue.className =
+              'score-value ' +
+              (score >= 70
+                ? 'score-good'
+                : score >= 40
+                  ? 'score-mid'
+                  : 'score-bad');
+            scoreDisplay.classList.add('visible');
+          } else {
+            scoreDisplay.classList.remove('visible');
+          }
+        } catch (err) {
+          const elapsed = Math.round(performance.now() - start);
+          showResponse('summary', 'ERR', err.message, elapsed);
+        }
+      }
+
+      // GET /trip/:id/forecast
+      async function getForecast() {
+        const id = document.getElementById('forecast-trip-id').value.trim();
+        if (!id) return alert('Enter a Trip ID');
+
+        const start = performance.now();
+        try {
+          const res = await fetch(`${BASE}/trip/${id}/forecast`);
+          const data = await res.json();
+          const elapsed = Math.round(performance.now() - start);
+          showResponse('forecast', res.status, data, elapsed);
+
+          // Render forecast table
+          const table = document.getElementById('forecast-table');
+          const tbody = document.getElementById('forecast-tbody');
+          if (res.ok && Array.isArray(data) && data.length > 0) {
+            tbody.innerHTML = '';
+            data.forEach((day) => {
+              const temp = parseFloat(day.maxTemperature);
+              const precip = parseFloat(day.precipitation);
+              const favourable = temp >= 15 && temp <= 35 && precip < 5;
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+            <td>${day.date}</td>
+            <td>${temp.toFixed(1)}°C</td>
+            <td>${precip.toFixed(1)}mm</td>
+            <td><span class="${favourable ? 'tag-fav' : 'tag-unfav'}">${favourable ? 'Favourable' : 'Unfavourable'}</span></td>
+          `;
+              tbody.appendChild(tr);
+            });
+            table.classList.add('visible');
+          } else {
+            table.classList.remove('visible');
+          }
+        } catch (err) {
+          const elapsed = Math.round(performance.now() - start);
+          showResponse('forecast', 'ERR', err.message, elapsed);
+        }
+      }
+    </script>
+  </body>
+</html>
+Displaying index.html.
